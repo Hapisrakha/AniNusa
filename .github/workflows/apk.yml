@@ -1,0 +1,64 @@
+name: Rilis APK
+on:
+  push:
+    branches: [main]
+    paths: ['*.zip', 'crates/**', 'Cargo.*']
+  workflow_dispatch:
+    inputs:
+      api:
+        description: "demo = tanpa server, atau alamat server"
+        default: "demo"
+concurrency: rilis
+permissions:
+  contents: read
+jobs:
+  sumber:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ekstrak zip sumber
+        run: |
+          shopt -s nullglob
+          z=(*.zip)
+          [ ${#z[@]} -eq 0 ] && exit 0
+          t=$(mktemp -d)
+          unzip -q "${z[0]}" -d "$t"
+          rm -rf "$t/aninusa/.github" "$t/aninusa/catatan_diskusi.md"
+          cp -r "$t/aninusa/." .
+          rm -- *.zip
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m "Tambah kode sumber"
+          git push
+  apk:
+    needs: sumber
+    runs-on: ubuntu-latest
+    env:
+      ANINUSA_API: ${{ inputs.api || 'demo' }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ github.ref_name }}", persist-credentials: false }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: cargo-bins/cargo-binstall@main
+      - run: rustup target add aarch64-linux-android
+      - run: cargo binstall dioxus-cli@0.7.10 --no-confirm
+      - run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          export ANINUSA_API="${ANINUSA_API%/}"
+          dx build -p aninusa-app --platform android --features mobile --target aarch64-linux-android
+          cp "$(find target/dx -name '*.apk' | head -1)" AniNusa.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: AniNusa.apk, if-no-files-found: error }
+  rilis:
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v0.1.${{ github.run_number }}" AniNusa.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_REF_NAME" --title "AniNusa 0.1.${{ github.run_number }}" --notes "APK uji (debug)."
