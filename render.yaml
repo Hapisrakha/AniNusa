@@ -1,0 +1,26 @@
+# Render: New > Blueprint > pilih repo ini. Paket "starter" BERBAYAR; disk permanen tidak ada di paket gratis.
+services:
+  - type: web
+    name: aninusa
+    runtime: docker
+    plan: starter
+    region: singapore
+    healthCheckPath: /catalog
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      # Isi: <alamat server>/auth/selesai (halaman yang menampilkan kode login).
+      - key: APP_LINK
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
