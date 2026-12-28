@@ -1,0 +1,20 @@
+{
+ "anime": {
+  "id": "demo-m",
+  "title": "Manga Contoh",
+  "synopsis": "Data uji",
+  "kind": "manga"
+ },
+ "episodes": [
+  {
+   "id": "demo-m-1",
+   "number": 1,
+   "downloadable": true
+  },
+  {
+   "id": "demo-m-2",
+   "number": 2,
+   "downloadable": true
+  }
+ ]
+}

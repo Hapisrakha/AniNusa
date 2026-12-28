@@ -1,0 +1,85 @@
+:root { color-scheme: dark; --bg: #14121F; --card: #221F33; --text: #F3F1FA; --accent: #FFB020; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+main { padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+input, button, .row { box-sizing: border-box; min-height: 48px; border-radius: 8px; border: 0; font: inherit; }
+input { width: 100%; padding: 0 12px; margin-bottom: 12px; background: var(--card); color: var(--text); }
+button { padding: 0 16px; background: var(--card); color: var(--text); }
+button.on { background: var(--accent); color: var(--bg); font-weight: 700; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; margin-bottom: 8px; background: var(--card); color: var(--text); text-decoration: none; }
+small { color: var(--accent); }
+video { width: 100%; aspect-ratio: 16 / 9; background: black; }
+.servers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+:focus-visible { outline: 2px solid var(--accent); }
+.page { display: block; width: calc(100% + 32px); margin: 0 -16px; min-height: 200px; }
+main > button:first-child { position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 1; }
+h2 { font-size: 1rem; margin: 16px 0 8px; }
+#stage button { margin-top: 8px; }
+#stage button::after { content: "Layar penuh"; }
+#stage.full { position: fixed; inset: 0; z-index: 20; background: black; }
+#stage.full video { position: absolute; top: 50%; left: 50%; width: 100vw; height: 100vh; aspect-ratio: auto; transform: translate(-50%, -50%); }
+@media (orientation: portrait) { #stage.full video { width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); } }
+#stage.full button { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 8px; margin: 0; opacity: .8; }
+#stage.full button::after { content: "Tutup"; }
+.kinds { margin: 0 0 12px; }
+.row.on { background: var(--accent); color: var(--bg); font-weight: 700; }
+.row.on small { color: inherit; }
+section { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
+section small { word-break: break-all; }
+a { color: var(--accent); }
+.stars { margin: 0 0 12px; }
+.dl { width: 100%; margin: -4px 0 12px; }
+.comment { background: var(--card); border-radius: 8px; padding: 8px 12px; }
+.comment p { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment button { background: var(--bg); margin-right: 8px; }
+:root.terang { color-scheme: light; --bg: #FAF8FF; --card: #ECE8F7; --text: #1B1830; --accent: #8A5A00; }
+.tema { width: 100%; margin-bottom: 8px; }
+.servers + #stage { margin-top: 10px; }
+.servers + a.row { margin-top: 10px; }
+
+/* Liquid glass + animasi. Kartu tembus pandang di atas latar yang bergerak pelan. */
+:root { --card: rgba(255,255,255,.08); --rim: rgba(255,255,255,.18); }
+:root.terang { --card: rgba(255,255,255,.62); --rim: rgba(255,255,255,.95); }
+body::before { content: ""; position: fixed; inset: -25%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 25% 30%, rgba(124,92,255,.38), transparent 38%),
+    radial-gradient(circle at 75% 25%, rgba(0,200,255,.24), transparent 36%),
+    radial-gradient(circle at 60% 75%, rgba(255,90,160,.26), transparent 40%);
+  animation: alir 18s ease-in-out infinite alternate; }
+@keyframes alir { to { transform: translate(6%, -5%) scale(1.12); } }
+input, button, .row, .comment { border-radius: 18px; border: 1px solid var(--rim);
+  box-shadow: inset 0 1px 0 var(--rim), 0 6px 18px rgba(0,0,0,.16); }
+/* blur hanya di elemen mengambang/sedikit, supaya HP murah tetap lancar */
+input, main > button:first-child, #stage.full button {
+  -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); }
+button, .row { position: relative; overflow: hidden; transition: transform .25s cubic-bezier(.3,1.8,.5,1), filter .2s; }
+button:active, .row:active { transform: scale(.95); filter: brightness(1.25); }
+/* kilau yang menyapu saat disentuh */
+button:not(#stage *):not(main > :first-child)::after, .row::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%);
+  transform: translateX(-110%); }
+button:active::after, .row:active::after { transform: translateX(110%); transition: transform .5s; }
+button.on, .row.on { background: linear-gradient(135deg, var(--accent), #ff7a8a); color: #14121F; animation: pop .35s; }
+:root.terang button.on, :root.terang .row.on { color: #fff; background: linear-gradient(135deg, var(--accent), #b0294a); }
+@keyframes pop { 50% { transform: scale(1.07); } }
+/* isi muncul bergantian; "backwards" agar tidak menyisakan transform (layar penuh tetap benar) */
+main > :not(#stage):not(.page):not(#halaman), section > * { animation: naik .45s cubic-bezier(.2,.9,.3,1.2) backwards; }
+main > :nth-child(2) { animation-delay: .04s; } main > :nth-child(3) { animation-delay: .08s; }
+main > :nth-child(4) { animation-delay: .12s; } main > :nth-child(5) { animation-delay: .16s; }
+main > :nth-child(n+6) { animation-delay: .2s; }
+@keyframes naik { from { opacity: 0; transform: translateY(14px); } }
+input:focus { outline: none; border-color: var(--accent); }
+.load { padding: 16px; border-radius: 18px; border: 1px solid var(--rim);
+  background: linear-gradient(100deg, var(--card) 30%, rgba(160,140,255,.3) 50%, var(--card) 70%) 0 0 / 250% 100%;
+  animation: kilau 1.2s linear infinite !important; }
+@keyframes kilau { to { background-position: -250% 0; } }
+.sapa { margin: -12px 0 14px; opacity: .8; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* tombol mengambang harus terbaca di atas gambar terang maupun gelap */
+main > button:first-child, #stage.full button { background: rgba(20,18,31,.72); color: #fff; }
+
+/* Diuji selebar HP: teks panjang tidak menggeser layar, tombol tidak menempel, sasaran sentuh cukup besar. */
+p, h1, h2, .row strong { overflow-wrap: anywhere; }
+.row strong { min-width: 0; }
+.row small { flex-shrink: 0; }
+.comment button { margin-top: 8px; }
+section > a { display: flex; align-items: center; min-height: 44px; }
+#notif small { display: block; margin-bottom: 8px; }

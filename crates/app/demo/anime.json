@@ -1,0 +1,20 @@
+{
+ "anime": {
+  "id": "demo",
+  "title": "Judul Contoh",
+  "synopsis": "Data uji",
+  "kind": "anime"
+ },
+ "episodes": [
+  {
+   "id": "demo-1",
+   "number": 1,
+   "downloadable": true
+  },
+  {
+   "id": "demo-2",
+   "number": 2,
+   "downloadable": true
+  }
+ ]
+}

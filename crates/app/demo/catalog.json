@@ -1,0 +1,21 @@
+[
+ {
+  "id": "demo",
+  "title": "Judul Contoh",
+  "synopsis": "Data uji",
+  "kind": "anime",
+  "genres": [
+   "Aksi",
+   "Petualangan"
+  ]
+ },
+ {
+  "id": "demo-m",
+  "title": "Manga Contoh",
+  "synopsis": "Data uji",
+  "kind": "manga",
+  "genres": [
+   "Petualangan"
+  ]
+ }
+]

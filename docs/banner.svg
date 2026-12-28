@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" font-family="Segoe UI,system-ui,sans-serif">
+<style>.a{animation:f 9s ease-in-out infinite alternate}.b{animation-delay:-4s}.c{animation-delay:-7s}@keyframes f{to{transform:translate(60px,-25px)}}</style>
+<defs><filter id="k"><feGaussianBlur stdDeviation="28"/></filter></defs>
+<rect width="800" height="220" rx="24" fill="#14121F"/>
+<g filter="url(#k)" opacity=".75"><circle class="a" cx="170" cy="80" r="80" fill="#7C5CFF"/><circle class="a b" cx="560" cy="70" r="70" fill="#00C8FF"/><circle class="a c" cx="420" cy="170" r="75" fill="#FF5AA0"/></g>
+<rect x="150" y="45" width="500" height="130" rx="30" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".35"/>
+<g fill="#fff" text-anchor="middle"><text x="400" y="108" font-size="48" font-weight="700">AniNusa</text><text x="400" y="146" font-size="18">Anime · Manga · Manhwa · Manhua</text></g>
+</svg>
