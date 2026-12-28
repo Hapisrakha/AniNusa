@@ -83,3 +83,10 @@ p, h1, h2, .row strong { overflow-wrap: anywhere; }
 .comment button { margin-top: 8px; }
 section > a { display: flex; align-items: center; min-height: 44px; }
 #notif small { display: block; margin-bottom: 8px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.rail { display: flex; gap: 10px; overflow-x: auto; }
+.rail .card { flex: 0 0 120px; padding: 0 0 6px; display: flex; flex-direction: column; text-align: left; overflow: hidden; }
+.card img { width: 120px; height: 170px; object-fit: cover; }
+.card span { padding: 4px 6px 0; font-size: 13px; } .card small { padding: 0 6px; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 70%; overflow: auto; z-index: 20; background: var(--card); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.sheet a { color: var(--accent); }

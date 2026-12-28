@@ -4,6 +4,8 @@ use serde::de::DeserializeOwned;
 
 // Emulator Android memakai 10.0.2.2 untuk menjangkau komputer.
 // HP asli: ANINUSA_API=http://IP-KOMPUTER:8080 saat build.
+mod discover;
+
 const API: &str = match option_env!("ANINUSA_API") {
     Some(v) => v,
     None => "http://10.0.2.2:8080",
@@ -351,7 +353,14 @@ fn Home() -> Element {
     let tags = genres.read().as_ref().cloned().unwrap_or_default();
     rsx! {
         main {
-            h1 { "AniNusa" }
+            div { class: "brand",
+                svg { width: "44", height: "44", view_box: "0 0 100 100",
+                    rect { width: "100", height: "100", rx: "24", fill: "#FFB020" }
+                    path { d: "M50 30C38 22 26 22 18 26V74C28 70 40 71 50 78C60 71 72 70 82 74V26C74 22 62 22 50 30Z", fill: "#14121F" }
+                    path { d: "M42 40L64 52L42 64Z", fill: "#FFB020" }
+                }
+                h1 { "AniNusa" }
+            }
             p { class: "sapa", "Mau nonton atau baca apa hari ini?" }
             button { class: "tema",
                 onclick: move |_| { document::eval("localStorage.setItem('aninusa:tema', document.documentElement.classList.toggle('terang') ? 'terang' : 'gelap')"); },
@@ -396,6 +405,7 @@ fn Home() -> Element {
             }
             {body}
             Notif {}
+            discover::Discover {}
             Account { on_sync: move |_| synced += 1 }
         }
     }
