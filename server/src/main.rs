@@ -1,6 +1,7 @@
 mod account;
 mod auth;
 mod catalog;
+mod local;
 mod comment;
 mod moderation;
 mod rating;
@@ -51,6 +52,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let db = rusqlite::Connection::open("aninusa.db")?;
     db.execute_batch(include_str!("../schema.sql"))?;
+    local::seed_admin(&db)?;
     let state = Arc::new(App {
         db: Mutex::new(db), pending: Default::default(), codes: Default::default(),
         http: reqwest::Client::new(), cfg,
@@ -59,6 +61,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/auth/google/start", get(auth::start))
         .route("/auth/google/callback", get(auth::callback))
         .route("/auth/exchange", post(auth::exchange))
+        .route("/auth/register", post(local::register))
+        .route("/auth/login", post(local::login))
         .route("/me", get(auth::me).delete(account::remove))
         .route("/hapus-akun", get(account::page))
         .route("/privasi", get(account::privacy))

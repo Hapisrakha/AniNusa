@@ -4,6 +4,7 @@ use serde::de::DeserializeOwned;
 
 // Emulator Android memakai 10.0.2.2 untuk menjangkau komputer.
 // HP asli: ANINUSA_API=http://IP-KOMPUTER:8080 saat build.
+mod akun;
 mod discover;
 
 const API: &str = match option_env!("ANINUSA_API") {
@@ -83,6 +84,12 @@ fn route_to(anime: &str, e: &Episode, reader: bool) -> Route {
 
 // Catat episode/bab yang dibuka; yang terakhir ada di urutan pertama.
 fn use_opened(anime: &str, ep: &str) {
+    // Tanpa sesi, halaman Masuk tampil lebih dulu.
+    use_future(|| async {
+        if API != "demo" && auth_store("token", String::new()).await.is_empty() {
+            *akun::SHOW_LOGIN.write() = true;
+        }
+    });
     use_hook(|| {
         let name = format!("eps:{anime}");
         let item = Saved { id: ep.to_string(), title: String::new() };
@@ -257,7 +264,7 @@ fn App() -> Element {
     rsx! {
         style { {include_str!("fonts.css")} }
         style { {include_str!("main.css")} }
-        Router::<Route> {}
+        if *akun::SHOW_LOGIN.read() { akun::AuthScreen {} } else { Router::<Route> {} }
     }
 }
 
@@ -949,58 +956,8 @@ fn Account(on_sync: EventHandler<()>) -> Element {
                 } else {
                     button { onclick: move |_| sure.set(true), "Hapus akun" }
                 }
-            } else if url().is_empty() {
-                button {
-                    onclick: move |_| {
-                        spawn(async move {
-                            let c = auth_store("start", String::new()).await;
-                            if !c.is_empty() {
-                                note.set("");
-                                url.set(format!("{API}/auth/google/start?challenge={c}"));
-                            }
-                        });
-                    },
-                    "Masuk dengan Google"
-                }
             } else {
-                a { href: "{url}", "1. Buka halaman login Google" }
-                small { "Tidak terbuka? Salin alamat ini ke browser: {url}" }
-                input { placeholder: "2. Tempel kode di sini", oninput: move |e| code.set(e.value()) }
-                button {
-                    onclick: move |_| {
-                        spawn(async move {
-                            let verifier = auth_store("verifier", String::new()).await;
-                            match exchange(code().trim(), &verifier).await {
-                                Ok(token) => {
-                                    auth_store("save", token.clone()).await;
-                                    let who = email(&token).await.unwrap_or_default();
-                                    user.set(who.clone());
-                                    url.set(String::new());
-                                    note.set(sync_library(&token, &who).await);
-                                    on_sync.call(());
-                                }
-                                Err(_) => note.set("Gagal. Cek koneksi, atau tekan Batal lalu ulangi."),
-                            }
-                        });
-                    },
-                    "3. Selesai"
-                }
-                button {
-                    onclick: move |_| {
-                        url.set(String::new());
-                        spawn(async move {
-                            auth_store("cancel", String::new()).await;
-                        });
-                    },
-                    "Batal"
-                }
-            }
-            if !note().is_empty() {
-                p { "{note}" }
-            }
-            if API != "demo" {
-                a { href: format!("{API}/privasi"), "Kebijakan Privasi" }
-                a { href: format!("{API}/syarat"), "Syarat Penggunaan" }
+                button { onclick: move |_| *akun::SHOW_LOGIN.write() = true, "Masuk / Daftar" }
             }
         }
     }

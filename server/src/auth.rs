@@ -11,7 +11,7 @@ pub struct Pending { challenge: String, at: Instant }
 pub struct Grant { challenge: String, sub: String, at: Instant }
 
 fn random() -> String { B64.encode(rand::random::<[u8; 32]>()) }
-fn hash(s: &str) -> String { B64.encode(Sha256::digest(s.as_bytes())) }
+pub(crate) fn hash(s: &str) -> String { B64.encode(Sha256::digest(s.as_bytes())) }
 
 #[derive(Deserialize)] pub struct Start { challenge: String }
 #[derive(Deserialize)] pub struct Callback { state: String, code: Option<String> }
