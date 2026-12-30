@@ -32,16 +32,20 @@ async fn latest() -> Result<Vec<(String, String)>, reqwest::Error> {
         .filter(|(id, t)| !id.is_empty() && !t.to_lowercase().contains("#shorts")).collect())
 }
 
+const EMBED: &str = match option_env!("ANINUSA_EMBED") { Some(v) => v, None => "https://www.youtube-nocookie.com/embed/" };
+
 #[component]
 fn Latest() -> Element {
     let mut feed = use_resource(latest);
+    let mut playing = use_signal(|| None::<(String, String)>);
     let body = match &*feed.read() {
         None => rsx! { p { "Memuat episode terbaru…" } },
         Some(Err(_)) => rsx! { p { "Episode terbaru belum bisa dimuat." } button { onclick: move |_| feed.restart(), "Coba lagi" } },
         Some(Ok(list)) => rsx! {
             div { class: "rail",
                 for (id, t) in list.clone() {
-                    a { key: "{id}", class: "video", href: "https://www.youtube.com/watch?v={id}",
+                    button { key: "{id}", class: "video",
+                        onclick: { let v = (id.clone(), t.clone()); move |_| playing.set(Some(v.clone())) },
                         img { src: "https://i.ytimg.com/vi/{id}/mqdefault.jpg", alt: "", loading: "lazy" }
                         span { "{t}" }
                     }
@@ -49,7 +53,20 @@ fn Latest() -> Element {
             }
         },
     };
-    rsx! { h2 { "Terbaru dari Muse Indonesia (tonton gratis)" } {body} }
+    rsx! {
+        h2 { "Terbaru dari Muse Indonesia (tonton gratis)" }
+        if let Some((id, t)) = playing() {
+            iframe { key: "{id}", class: "yt", src: "{EMBED}{id}?autoplay=1&playsinline=1&rel=0", title: "{t}",
+                "allow": "autoplay; encrypted-media; fullscreen; picture-in-picture", "allowfullscreen": "true",
+                "referrerpolicy": "strict-origin-when-cross-origin" }
+            p { "{t}" }
+            div { class: "servers",
+                button { onclick: move |_| playing.set(None), "Tutup pemutar" }
+                a { href: "https://www.youtube.com/watch?v={id}", "Tidak bisa diputar? Buka di YouTube" }
+            }
+        }
+        {body}
+    }
 }
 
 fn title(m: &Value) -> String {

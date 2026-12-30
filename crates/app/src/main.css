@@ -92,3 +92,5 @@ section > a { display: flex; align-items: center; min-height: 44px; }
 .sheet a { color: var(--accent); }
 .rail .video { flex: 0 0 200px; display: flex; flex-direction: column; color: var(--text); text-decoration: none; } .video img { width: 200px; border-radius: 10px; } .video span { font-size: 13px; }
 .rail .video img { height: 112px; object-fit: cover; }
+.yt { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; }
+button.video { padding: 0; background: none; border: 0; text-align: left; }
