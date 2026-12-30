@@ -38,6 +38,7 @@ const EMBED: &str = match option_env!("ANINUSA_EMBED") { Some(v) => v, None => "
 fn Latest() -> Element {
     let mut feed = use_resource(latest);
     let mut playing = use_signal(|| None::<(String, String)>);
+    let mut all = use_signal(|| false);
     let body = match &*feed.read() {
         None => rsx! { p { "Memuat episode terbaru…" } },
         Some(Err(_)) => rsx! { p { "Episode terbaru belum bisa dimuat." } button { onclick: move |_| feed.restart(), "Coba lagi" } },
@@ -65,6 +66,15 @@ fn Latest() -> Element {
     };
     rsx! {
         h2 { "Terbaru dari Muse Indonesia (tonton gratis)" }
+        button { onclick: move |_| all.toggle(),
+            if all() { "Tutup daftar semua anime" } else { "Putar semua anime Muse Indonesia" } }
+        if all() {
+            iframe { class: "yt", src: "{EMBED}videoseries?list=UUxxnxya_32jcKj4yN1_kD7A&playsinline=1&rel=0", title: "Semua video Muse Indonesia",
+                "allow": "autoplay; encrypted-media; fullscreen; picture-in-picture", "allowfullscreen": "true",
+                "referrerpolicy": "strict-origin-when-cross-origin" }
+            small { "Pilih episode lewat ikon daftar di pemutar; tombol berikutnya ada di pemutar." }
+        }
+        a { class: "row", href: "https://www.youtube.com/@MuseIndonesia/playlists", strong { "Pilih judul dan season" } small { "Buka di YouTube" } }
         if let Some((id, t)) = playing() {
             iframe { key: "{id}", class: "yt", src: "{EMBED}{id}?autoplay=1&playsinline=1&rel=0", title: "{t}",
                 "allow": "autoplay; encrypted-media; fullscreen; picture-in-picture", "allowfullscreen": "true",
