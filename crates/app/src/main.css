@@ -90,3 +90,5 @@ section > a { display: flex; align-items: center; min-height: 44px; }
 .card span { padding: 4px 6px 0; font-size: 13px; } .card small { padding: 0 6px; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 70%; overflow: auto; z-index: 20; background: var(--card); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .sheet a { color: var(--accent); }
+.rail .video { flex: 0 0 200px; display: flex; flex-direction: column; color: var(--text); text-decoration: none; } .video img { width: 200px; border-radius: 10px; } .video span { font-size: 13px; }
+.rail .video img { height: 112px; object-fit: cover; }

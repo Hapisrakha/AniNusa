@@ -14,9 +14,42 @@ const RAILS: [(&str, &str, &str); 5] = [
 async fn load() -> Result<Value, reqwest::Error> {
     let parts: String = RAILS.iter().map(|(k, _, f)| format!(
         "{k}:Page(perPage:12){{media({f},isAdult:false){{id type title{{romaji english}} coverImage{{large}} averageScore genres siteUrl externalLinks{{site url type}}}}}} ")).collect();
-    let v: Value = reqwest::Client::new().post(ANILIST).json(&json!({ "query": format!("{{{parts}}}") }))
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs());
+    let air = format!("air:Page(perPage:25){{airingSchedules(airingAt_greater:{},airingAt_lesser:{now},sort:TIME_DESC){{episode media{{id isAdult title{{romaji english}} siteUrl}}}}}}", now.saturating_sub(86400));
+    let v: Value = reqwest::Client::new().post(ANILIST).json(&json!({ "query": format!("{{{parts}{air}}}") }))
         .send().await?.error_for_status()?.json().await?;
     Ok(v["data"].clone())
+}
+
+// Unggahan terbaru kanal resmi (RSS publik YouTube): (id video, judul).
+const FEED: &str = match option_env!("ANINUSA_FEED") { Some(v) => v, None => "https://www.youtube.com/feeds/videos.xml?channel_id=UCxxnxya_32jcKj4yN1_kD7A" };
+
+async fn latest() -> Result<Vec<(String, String)>, reqwest::Error> {
+    let xml = reqwest::get(FEED).await?.error_for_status()?.text().await?;
+    let tag = |e: &str, t: &str| e.split(&format!("<{t}>")).nth(1).and_then(|x| x.split('<').next()).unwrap_or("").to_string();
+    Ok(xml.split("<entry>").skip(1)
+        .map(|e| (tag(e, "yt:videoId"), tag(e, "title").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&")))
+        .filter(|(id, t)| !id.is_empty() && !t.to_lowercase().contains("#shorts")).collect())
+}
+
+#[component]
+fn Latest() -> Element {
+    let mut feed = use_resource(latest);
+    let body = match &*feed.read() {
+        None => rsx! { p { "Memuat episode terbaru…" } },
+        Some(Err(_)) => rsx! { p { "Episode terbaru belum bisa dimuat." } button { onclick: move |_| feed.restart(), "Coba lagi" } },
+        Some(Ok(list)) => rsx! {
+            div { class: "rail",
+                for (id, t) in list.clone() {
+                    a { key: "{id}", class: "video", href: "https://www.youtube.com/watch?v={id}",
+                        img { src: "https://i.ytimg.com/vi/{id}/mqdefault.jpg", alt: "", loading: "lazy" }
+                        span { "{t}" }
+                    }
+                }
+            }
+        },
+    };
+    rsx! { h2 { "Terbaru dari Muse Indonesia (tonton gratis)" } {body} }
 }
 
 fn title(m: &Value) -> String {
@@ -44,10 +77,21 @@ pub fn Discover() -> Element {
                     }
                 }
             }
+            h2 { "Tayang 24 jam terakhir (Jepang)" }
+            for x in d["air"]["airingSchedules"].as_array().cloned().unwrap_or_default().into_iter().filter(|x| x["media"]["isAdult"] == false) {
+                a { class: "row", href: x["media"]["siteUrl"].as_str().unwrap_or(""),
+                    strong { "{title(&x[\"media\"])}" }
+                    small { "Ep {x[\"episode\"]}" }
+                }
+            }
             small { "Data tren: AniList" }
         },
     };
     rsx! {
+        Latest {}
+        h2 { "Bab manga terbaru (resmi)" }
+        a { class: "row", href: "https://mangaplus.shueisha.co.jp/updates", strong { "MANGA Plus" } small { "Baca" } }
+        a { class: "row", href: "https://www.webtoons.com/id/originals", strong { "WEBTOON Indonesia" } small { "Baca" } }
         {body}
         if let Some(m) = open() {
             div { class: "sheet",

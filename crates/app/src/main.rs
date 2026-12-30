@@ -400,6 +400,7 @@ fn Home() -> Element {
                 }
             }
             if q().is_empty() && kind().is_empty() && genre().is_empty() {
+                discover::Discover {}
                 for r in [synced()] {
                     div { key: "{r}",
                         Shelf { title: "Bookmark", name: "bookmark", max: 50 }
@@ -412,7 +413,6 @@ fn Home() -> Element {
             }
             {body}
             Notif {}
-            discover::Discover {}
             Account { on_sync: move |_| synced += 1 }
         }
     }
