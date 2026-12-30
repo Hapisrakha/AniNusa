@@ -53,6 +53,16 @@ fn Latest() -> Element {
             }
         },
     };
+    // Pindah ke video sebelum/sesudahnya dalam daftar.
+    let go = move |d: isize| {
+        if let Some(Ok(list)) = &*feed.read() {
+            let i = playing().and_then(|p| list.iter().position(|x| x.0 == p.0));
+            if let Some(v) = i.and_then(|i| list.get(i.wrapping_add_signed(d))) {
+                let mut playing = playing;
+                playing.set(Some(v.clone()));
+            }
+        }
+    };
     rsx! {
         h2 { "Terbaru dari Muse Indonesia (tonton gratis)" }
         if let Some((id, t)) = playing() {
@@ -61,6 +71,8 @@ fn Latest() -> Element {
                 "referrerpolicy": "strict-origin-when-cross-origin" }
             p { "{t}" }
             div { class: "servers",
+                button { onclick: move |_| go(-1), "‹ Video sebelumnya" }
+                button { onclick: move |_| go(1), "Video berikutnya ›" }
                 button { onclick: move |_| playing.set(None), "Tutup pemutar" }
                 a { href: "https://www.youtube.com/watch?v={id}", "Tidak bisa diputar? Buka di YouTube" }
             }
