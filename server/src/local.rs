@@ -35,7 +35,7 @@ pub fn seed_admin(db: &rusqlite::Connection) -> rusqlite::Result<()> {
 pub async fn register(State(app): State<Shared>, Json(c): Json<Cred>) -> Result<Json<String>, StatusCode> {
     let email = c.email.trim().to_lowercase();
     if !email.contains('@') || email.len() > 100 || !(8..=100).contains(&c.password.len()) { return Err(StatusCode::BAD_REQUEST); }
-    if admin_email().as_deref() == Some(email.as_str()) { return Err(StatusCode::CONFLICT); }
+    if admin_email().as_deref() == Some(email.as_str()) { return Err(StatusCode::FORBIDDEN); }
     let hash = hash_password(&c.password).ok_or(StatusCode::INTERNAL_SERVER_ERROR)?;
     let db = app.db.lock().unwrap();
     let used: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM users WHERE email=?1)", [&email], |r| r.get(0)).map_err(internal)?;

@@ -118,6 +118,8 @@ pub fn Discover() -> Element {
     };
     rsx! {
         Latest {}
+        h2 { "Tonton resmi" }
+        a { class: "row", href: "https://www.vidio.com/watch/2215545-episode-01", strong { "One Piece, episode 1" } small { "Vidio, gratis beriklan" } }
         h2 { "Bab manga terbaru (resmi)" }
         a { class: "row", href: "https://mangaplus.shueisha.co.jp/updates", strong { "MANGA Plus" } small { "Baca" } }
         a { class: "row", href: "https://www.webtoons.com/id/originals", strong { "WEBTOON Indonesia" } small { "Baca" } }

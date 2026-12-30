@@ -23,6 +23,7 @@ pub fn AuthScreen() -> Element {
                 Ok(r) => note.set(match r.status().as_u16() {
                     400 => "Isi email yang benar dan kata sandi minimal 8 karakter.",
                     401 => "Email atau kata sandi salah.",
+                    403 => "Email ini khusus admin. Daftar dengan email lain.",
                     409 => "Email sudah dipakai. Silakan masuk.",
                     429 => "Terlalu banyak percobaan. Coba lagi 10 menit lagi.",
                     _ => "Server sedang bermasalah.",
