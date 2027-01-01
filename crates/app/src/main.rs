@@ -6,6 +6,7 @@ use serde::de::DeserializeOwned;
 // HP asli: ANINUSA_API=http://IP-KOMPUTER:8080 saat build.
 mod akun;
 mod discover;
+mod video;
 
 const API: &str = match option_env!("ANINUSA_API") {
     Some(v) => v,
@@ -261,6 +262,12 @@ fn App() -> Element {
         document::eval(include_str!("local.js"));
         document::eval("if (localStorage.getItem('aninusa:tema') === 'terang') document.documentElement.classList.add('terang')");
     });
+    // Tanpa sesi, layar Masuk tampil lebih dulu.
+    use_future(|| async {
+        if API != "demo" && auth_store("token", String::new()).await.is_empty() {
+            *akun::SHOW_LOGIN.write() = true;
+        }
+    });
     rsx! {
         style { {include_str!("fonts.css")} }
         style { {include_str!("main.css")} }
@@ -413,6 +420,7 @@ fn Home() -> Element {
             }
             {body}
             Notif {}
+            video::Downloads {}
             Account { on_sync: move |_| synced += 1 }
         }
     }
@@ -591,6 +599,9 @@ fn AnimeDetail(id: String) -> Element {
                 }
                 if e.downloadable && d.anime.kind != "anime" {
                     Download { item: Offline { id: e.id.clone(), anime: d.anime.id.clone(), title: d.anime.title.clone(), number: e.number } }
+                }
+                if e.downloadable && d.anime.kind == "anime" {
+                    video::DownloadButton { key: "d{e.id}", ep: e.id.clone(), title: format!("{} - Episode {}", d.anime.title, e.number) }
                 }
             }
             Comments { id: d.anime.id.clone() }
