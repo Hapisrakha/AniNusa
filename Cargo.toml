@@ -13,3 +13,11 @@ rusqlite = { version = "0.32", features = ["bundled"] }
 # Salinan dengan satu perubahan di src/webview.rs (izin pemutar YouTube).
 [patch.crates-io]
 dioxus-desktop = { path = "vendor/dioxus-desktop" }
+
+# APK kecil: tanpa info debug. dx memakai profil ini untuk `dx build` Android.
+[profile.android-dev]
+inherits = "dev"
+debug = false
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
