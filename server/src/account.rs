@@ -14,6 +14,7 @@ fn erase(db: &Connection, sub: &str) -> rusqlite::Result<()> {
         "DELETE FROM ratings WHERE sub=?1",
         "DELETE FROM bookmarks WHERE sub=?1",
         "DELETE FROM history WHERE sub=?1",
+        "DELETE FROM positions WHERE sub=?1",
         "DELETE FROM sessions WHERE sub=?1",
         "DELETE FROM passwords WHERE sub=?1",
         "DELETE FROM users WHERE sub=?1",

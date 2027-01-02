@@ -69,6 +69,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/syarat", get(account::terms))
         .route("/me/bookmarks", post(sync::bookmarks))
         .route("/me/history", post(sync::history))
+        .route("/me/positions", post(sync::positions))
         .route("/auth/selesai", get(auth::done))
         .route("/catalog", get(catalog::list))
         .route("/genres", get(catalog::genres))

@@ -259,6 +259,7 @@ fn App() -> Element {
     // hls.js 1.5.17 ikut dibundel (lihat vendor/LICENSE), jadi tidak bergantung pada CDN.
     use_hook(|| {
         document::eval(include_str!("../vendor/hls.min.js"));
+        document::eval(include_str!("../vendor/dash.all.min.js"));
         document::eval(include_str!("local.js"));
         document::eval("if (localStorage.getItem('aninusa:tema') === 'terang') document.documentElement.classList.add('terang')");
     });
@@ -856,8 +857,8 @@ async fn sync_library(token: &str, owner: &str) -> &'static str {
     if owner.is_empty() {
         return fail;
     }
-    for (name, path) in [("bookmark", "bookmarks"), ("riwayat", "history")] {
-        let mut eval = document::eval(include_str!("sync.js"));
+    for (name, path) in [("bookmark", "bookmarks"), ("riwayat", "history"), ("posisi", "positions")] {
+        let mut eval = document::eval(if name == "posisi" { include_str!("posisi.js") } else { include_str!("sync.js") });
         if eval.send((owner, name)).is_err() {
             return fail;
         }

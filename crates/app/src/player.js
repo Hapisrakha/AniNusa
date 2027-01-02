@@ -47,11 +47,17 @@ if (!done) {
   video.ontimeupdate = () => Math.abs(video.currentTime - saved) >= 5 && save();
   video.onpause = save;
   video.onended = () => store((s) => s.removeItem(key));
+  window.aniDash?.reset();
+  window.aniDash = null;
   if (Hls?.isSupported()) {
     hls = new Hls();
     hls.on(Hls.Events.ERROR, (_, data) => data.fatal && end(true));
     hls.loadSource(src);
     hls.attachMedia(video);
+  } else if (/\.mpd($|\?)/i.test(src) && window.dashjs) {
+    window.aniDash = window.dashjs.MediaPlayer().create();
+    window.aniDash.on("error", () => end(true));
+    window.aniDash.initialize(video, src, true);
   } else {
     video.src = src; // MP4, atau HLS bawaan WebView
   }

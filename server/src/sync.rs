@@ -26,6 +26,11 @@ pub async fn bookmarks(State(app): State<Shared>, headers: HeaderMap, Json(clien
     save(&app, "bookmarks", &headers, client)
 }
 
+pub async fn positions(State(app): State<Shared>, headers: HeaderMap, Json(client): Json<Vec<Mark>>)
+    -> Result<Json<Vec<Mark>>, StatusCode> {
+    save(&app, "positions", &headers, client)
+}
+
 pub async fn history(State(app): State<Shared>, headers: HeaderMap, Json(client): Json<Vec<Mark>>)
     -> Result<Json<Vec<Mark>>, StatusCode> {
     save(&app, "history", &headers, client)
